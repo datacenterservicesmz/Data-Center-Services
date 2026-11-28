@@ -18,5 +18,5 @@ gh api -X POST repos/%USR%/%NOME%/pages -f "source[branch]=main" -f "source[path
 echo.
 echo Repositorio: https://github.com/%USR%/%NOME%
 echo Site (aparece em 1 a 2 minutos): https://%USR%.github.io/%NOME%/
-echo Falta: preencher o config.js com os dados do Firebase (PUBLICAR.md, passo B) e autorizar o dominio no Firebase.
+echo Falta ligar o seu computador ao site: veja o PUBLICAR.md, passo C.
 pause

@@ -14,4 +14,4 @@ gh repo create "$NOME" --public --source=. --remote=origin --push
 gh api -X POST "repos/$USR/$NOME/pages" -f "source[branch]=main" -f "source[path]=/" >/dev/null 2>&1
 echo "Repositorio: https://github.com/$USR/$NOME"
 echo "Site (1 a 2 minutos): https://$USR.github.io/$NOME/"
-echo "Falta: config.js com os dados do Firebase (PUBLICAR.md, passo B)."
+echo "Falta ligar o seu computador ao site: PUBLICAR.md, passo C."

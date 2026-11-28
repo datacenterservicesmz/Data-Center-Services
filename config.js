@@ -1,10 +1,4 @@
-// Cole aqui os dados da sua aplicação Web do Firebase (veja PUBLICAR.md, passo B6).
-// Estes valores NÃO são segredos: quem protege os dados são as regras do ficheiro firestore.rules.
-window.FIREBASE_CONFIG = {
-  apiKey: "COLE_AQUI",
-  authDomain: "COLE_AQUI",
-  projectId: "COLE_AQUI",
-  storageBucket: "COLE_AQUI",
-  messagingSenderId: "COLE_AQUI",
-  appId: "COLE_AQUI"
-};
+// Normalmente não precisa de mexer aqui.
+window.DC_REMOTE = true;   // este site só funciona ligado ao servidor do proprietário
+// window.DC_SERVER = "https://endereco-fixo-do-servidor";   // só se tiver um endereço fixo
+// window.DC_GITHUB = "utilizador/repositorio";               // só se usar um domínio próprio em vez de github.io
