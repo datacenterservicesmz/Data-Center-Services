@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null && request.auth.token.email_verified == true; }
+    function lvl() {
+      return exists(/databases/$(db)/documents/roles/$(request.auth.token.email))
+        ? get(/databases/$(db)/documents/roles/$(request.auth.token.email)).data.level : 'none';
+    }
+    function admin() { return signed() && lvl() in ['admin', 'owner']; }
+
+    match /roles/{e}  { allow read: if signed() && request.auth.token.email == e; allow write: if false; }
+    match /app/{d}    { allow read, write: if admin(); }
+    match /pub/{d}    { allow read: if signed(); allow write: if admin(); }
+    match /cdata/{u}  { allow read: if admin() || (signed() && request.auth.uid == u); allow write: if admin(); }
+    match /msgs/{u}   { allow read, write: if admin() || (signed() && request.auth.uid == u); }
+    // Trabalhos entregues (ficheiros até 10 MB, em blocos). O cliente só lê o ficheiro depois de entregue.
+    match /fchunks/{c} {
+      allow write: if admin();
+      allow read: if admin() || (signed()
+        && exists(/databases/$(db)/documents/cdata/$(request.auth.uid))
+        && get(/databases/$(db)/documents/cdata/$(request.auth.uid)).data.j.matches('.*"id":"' + c.split('_')[0] + '".*'));
+    }
+  }
+}
