@@ -1,63 +1,92 @@
-# Como colocar o DATA CENTER no ar com o GitHub
+# Colocar o DATA CENTER no ar com o GitHub (sem Firebase)
 
-Resultado: o site fica num endereço do tipo `https://SEU-UTILIZADOR.github.io/datacenter/`, aberto em qualquer
-navegador e instalável como aplicativo. Cada pessoa entra com o seu Gmail e depois com o nome e a senha do cadastro.
+## Como funciona
+1. **GitHub Pages** guarda e mostra o site num link fixo: `https://SEU-UTILIZADOR.github.io/datacenter/`.
+2. **O seu computador** corre o programa `DataCenter.exe` (pacote DataCenter_Servidor). Ele guarda os dados, os
+   utilizadores (administradores e clientes) e os ficheiros, e verifica o nome e a senha de cada pessoa.
+3. **Um túnel da Internet** (incluído no programa) torna o seu computador acessível ao site.
+4. Cada pessoa abre o link, entra com o nome e a senha que o administrador lhe deu e vê as alterações em poucos
+   segundos, sem recarregar, e pode usar o chat e pedir serviços dentro do site.
 
-O GitHub guarda apenas o site. Os dados (pagamentos, chats, ficheiros) ficam no Firebase, protegidos pelas regras
-de `firestore.rules`. O plano gratuito de ambos chega para começar.
+Limites: o seu computador tem de estar ligado, com o programa aberto, para o site funcionar. Se estiver desligado, o site
+avisa os utilizadores. Os dados só existem no seu computador: faça cópias da pasta `dados`.
 
 ## A. Criar o repositório no GitHub (sem instalar nada)
-1. Crie uma conta em https://github.com/signup (se já tiver, entre).
-2. Clique em **+** (canto superior direito) e depois em **New repository**.
-3. Em *Repository name* escreva `datacenter`. Escolha **Public** (o GitHub Pages gratuito exige repositório público).
-   Clique em **Create repository**.
-4. Na página do repositório clique em **uploading an existing file**.
-5. Abra a pasta `datacenter` deste pacote e **arraste todo o conteúdo** (ficheiros e a pasta, se houver) para a página.
-   Se não conseguir arrastar os ficheiros que começam por ponto (`.nojekyll`, `.gitignore`), pode deixá-los de fora.
-6. Em baixo, clique em **Commit changes**.
+1. Crie uma conta em https://github.com/signup (ou entre).
+2. Clique em **+** (canto superior direito) > **New repository**. Nome: `datacenter`. Escolha **Public** (o GitHub Pages
+   gratuito exige repositório público). **Create repository**.
+3. Clique em **uploading an existing file**, arraste todo o conteúdo da pasta `datacenter` deste pacote e clique em
+   **Commit changes**. (Os ficheiros que começam por ponto podem ficar de fora.)
 
-*Alternativa automática (Windows):* instale o Git e o GitHub CLI, depois execute `publicar.bat`. Em Mac/Linux, execute
-`publicar.sh`. Ambos criam o repositório, enviam os ficheiros e activam o Pages.
+*Alternativa automática:* instale o Git e o GitHub CLI e execute `publicar.bat` (Windows) ou `publicar.sh` (Mac/Linux).
+Os scripts não foram testados: se falharem, use o caminho acima.
 
-## B. Preparar a base de dados (Firebase)
-1. Abra https://console.firebase.google.com e clique em **Criar projecto** (plano gratuito Spark).
-2. **Authentication** > **Sign-in method** > **Google** > activar.
-3. **Firestore Database** > **Criar base de dados** > modo de **produção**.
-4. No separador **Regras** do Firestore, apague tudo, cole o conteúdo de `firestore.rules` e clique em **Publicar**.
-5. Crie o seu acesso de proprietário: no Firestore inicie a colecção `roles` e crie um documento cujo ID é o **seu
-   Gmail em minúsculas**, com o campo `level` (texto) = `owner`. Para cada administrador, outro documento com o Gmail
-   dele e `level` = `admin`. Os clientes não precisam deste passo.
-6. **Definições do projecto** (engrenagem) > **As suas aplicações** > ícone **Web (</>)** > registe a aplicação e copie
-   o `firebaseConfig`.
-7. No GitHub, abra o ficheiro `config.js` do repositório, clique no lápis (**Edit**), cole cada valor no lugar de
-   `COLE_AQUI` e clique em **Commit changes**.
-
-## C. Activar o site (GitHub Pages)
+## B. Activar o site
 1. No repositório: **Settings** > **Pages**.
-2. Em *Build and deployment* escolha **Deploy from a branch**, *Branch*: `main`, pasta `/ (root)` e clique em **Save**.
-3. Espere 1 a 2 minutos e actualize a página: aparece o endereço `https://SEU-UTILIZADOR.github.io/datacenter/`.
-4. Volte ao Firebase: **Authentication** > **Settings** > **Authorized domains** > **Adicionar domínio** e escreva
-   `SEU-UTILIZADOR.github.io` (sem `https://` e sem o nome do repositório).
+2. Em *Build and deployment*: **Deploy from a branch**, *Branch* `main`, pasta `/ (root)`, **Save**.
+3. Em 1 a 2 minutos aparece o endereço `https://SEU-UTILIZADOR.github.io/datacenter/`. Este é o link a partilhar.
 
-## D. Primeiro acesso
-1. Abra o endereço, clique em **Entrar com Google (Gmail)** e use o Gmail do proprietário.
-2. Escolha **Entrar como administrador** e use o nome do administrador principal e a senha (vazia se ainda não definiu;
-   depois use **Alterar senha**).
-3. Em **Utilizadores** cadastre clientes e administradores. Em **Definições > Partilhar acesso** gera os convites com
-   o link e o código QR.
+## C. Ligar o seu computador
+1. Extraia o pacote **DataCenter_Servidor** e abra `DataCenter.exe` (veja o LEIAME.txt dele). Crie o utilizador e a senha do
+   proprietário.
+2. A janela preta mostra o **Endereço público (Internet)**, do tipo `https://xxxx.trycloudflare.com`. Ele muda sempre que
+   o programa é aberto. Escolha como o site o encontra:
+
+**Forma automática (recomendada)**
+1. No GitHub, clique na sua foto (canto superior direito) > **Settings** > **Developer settings** > **Personal access
+   tokens** > **Fine-grained tokens** > **Generate new token**.
+2. Dê um nome, escolha a validade, em *Repository access* escolha **Only select repositories** e seleccione `datacenter`.
+3. Em *Permissions > Repository permissions* ponha **Contents** em **Read and write**. Clique em **Generate token** e
+   copie o token (só aparece uma vez).
+4. No computador, abra o ficheiro `configuracao.json` (ao lado do DataCenter.exe), e em `"github"` escreva
+   `"repo": "SEU-UTILIZADOR/datacenter"` e `"token": "O-TOKEN-COPIADO"`. Guarde, feche o programa e abra-o outra vez.
+5. A janela deve dizer "Endereço publicado no GitHub". A partir daqui o site encontra o servidor sozinho, sempre.
+O token é como uma senha: não o ponha no repositório nem o partilhe.
+
+**Forma manual (sem token)**
+- Sempre que abrir o programa, no GitHub abra o ficheiro `servidor.json`, clique no lápis e escreva
+  `{"url": "https://xxxx.trycloudflare.com"}` (o endereço da janela preta), e confirme com **Commit changes**.
+- Ou envie o link do site seguido de `?s=` e o endereço, por exemplo
+  `https://SEU-UTILIZADOR.github.io/datacenter/?s=https://xxxx.trycloudflare.com`.
+
+## D. Gerir os utilizadores e partilhar o link
+1. Abra o link do site, escolha **Administrador** e entre com o nome e a senha do proprietário.
+2. Em **Utilizadores** cadastre os clientes e os administradores (nome e senha de cada um). Entregue a senha em separado.
+3. Em **Definições > Partilhar acesso**, ou no botão **Partilhar**, gere o convite com o link e o código QR, para WhatsApp ou email.
+4. Cada pessoa abre o link, escolhe **Administrador** ou **Cliente**, e entra com o nome e a senha que recebeu.
 
 ## E. Instalar como aplicativo
 - Computador (Chrome ou Edge): ícone **Instalar** na barra de endereço.
 - Android (Chrome): menu ⋮ > **Instalar aplicação**. iPhone (Safari): Partilhar > **Adicionar ao ecrã principal**.
 
-## F. Actualizar o site no futuro
-No repositório, abra o ficheiro a mudar, clique no lápis (**Edit**) e depois em **Commit changes**; ou use
-**Add file > Upload files** para enviar uma versão nova de `index.html`. O site actualiza em 1 a 2 minutos.
+## F. Actualizar o site
+No repositório, abra o ficheiro a mudar, clique no lápis (**Edit**) e **Commit changes**; ou **Add file > Upload files**
+para enviar uma versão nova de `index.html`.
 
-## Notas importantes
-- O código do site é público; os dados não. Nunca escreva senhas nos ficheiros do repositório.
-- Ficheiros de trabalhos (até 10 MB) são guardados em blocos no Firebase; cada ficheiro grande gasta leituras e escritas
-  do plano gratuito. Com muitos ficheiros grandes, considere o plano pago do Firebase.
-- Domínio próprio (por exemplo, datacenter.co.mz): Settings > Pages > Custom domain.
-- Se algo falhar: "Falta configurar" = passo B7; janela do Google com erro de domínio = passo C4; dados em branco =
-  passo B4; Gmail não reconhecido como administrador = passo B5 (letras minúsculas).
+## Segurança e notas
+- O código do site é público; os dados não saem do seu computador. Use senhas fortes. Depois de 8 tentativas falhadas, o
+  endereço fica bloqueado 10 minutos.
+- O túnel gratuito da Cloudflare não tem garantia de disponibilidade e pode ser lento. Para um uso profissional, considere um
+  túnel nomeado ou um servidor próprio.
+- Domínio próprio (por exemplo datacenter.co.mz): Settings > Pages > Custom domain, e descomente `DC_GITHUB` no `config.js`.
+
+## Se algo falhar
+- **"Não foi possível ligar ao servidor do proprietário":** o programa está fechado, o computador está sem Internet, ou o
+  endereço mudou e o `servidor.json` ainda não foi actualizado (forma manual).
+- **O site abre mas pede o endereço do servidor:** use o campo "Endereço do servidor" e cole o endereço público da janela preta.
+- **"Nome ou senha incorrectos":** confira o tipo de acesso (Administrador ou Cliente) e o nome exactamente como foi cadastrado.
+- Depois de qualquer correcção, abra o site e carregue em Ctrl+F5.
+
+## Se os utilizadores não conseguem entrar ("Nome ou senha incorrectos" ou "Administrador não cadastrado")
+1. **Veja o aviso no ecrã de entrada.** Se aparecer "Atenção: modo local", o site NÃO está ligado ao seu servidor: os dados ficam só
+   no navegador de quem os cadastrou e as outras pessoas não os vêem. Isto acontece se abrir o ficheiro HTML directamente, ou se usar
+   uma versão antiga do site. Use o `index.html` e o `config.js` deste pacote e ligue o servidor (passo C). Nas versões novas, um site
+   num endereço público sem servidor mostra "Não foi possível ligar ao servidor do proprietário" em vez de guardar dados sozinho.
+2. **Tipo de acesso.** O ecrã de entrada tem "Entrar como: automático" (já escolhe Administrador ou Cliente pelo nome). Se escolher
+   "Administrador" para um cliente, falha.
+3. **Nome exacto.** Escreva o nome como foi cadastrado em Utilizadores (maiúsculas e minúsculas não importam, mas espaços e
+   acentos sim). A senha tem pelo menos 4 caracteres e a senha entregue deve ser a que o administrador escreveu no cadastro.
+4. **O servidor tem de ser o mesmo.** Quem cadastra e quem entra têm de usar o mesmo DataCenter.exe (o mesmo computador).
+   Confirme que o endereço publicado no `servidor.json` é o da janela preta actual.
+5. **Muitas tentativas falhadas** bloqueiam o endereço 10 minutos.
+6. Depois de actualizar ficheiros no GitHub, espere 2 minutos e carregue em Ctrl+F5.
